@@ -2,3 +2,4 @@ Castle Lines — поле, замки и бойцы рисуются кодом 
 UI: Kenney.nl — UI Pack Adventure (ленты, рамки окон), Game Icons (иконки) — CC0.
 Шрифт: Montserrat Black — SIL Open Font License 1.1 (fonts/OFL.txt), встроен в index.html.
 Рыцарь, логотип, заставка — нарисованы для игры (своё).
+Иконки (магазин, герои, задания, нижняя панель, сундуки) — нарисованы для игры (SVG, своё), 18.12.
