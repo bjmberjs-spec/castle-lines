@@ -258,6 +258,7 @@ button{font-family:inherit;font-weight:900}
 .bs .ico{width:1em;height:1em}
 @media (max-height:560px) and (orientation:landscape){body:has(.panel:not(.hidden)) #nav{display:none}.panel{bottom:calc(var(--sb) + 8px);top:calc(var(--st) + 50px)}#mapP #mpD{display:none}#mapP .mpRow{margin:-6px 0 4px}}
 body:has(.panel:not(.hidden)) #mBur,body:has(.panel:not(.hidden)) #sLvl{visibility:hidden}
+.cred{margin-top:10px;font-size:11px;line-height:1.35;color:#8a6a4a;text-align:center;font-weight:600;opacity:.85}
 </style>
 </head>
 <body>
@@ -289,7 +290,7 @@ body:has(.panel:not(.hidden)) #mBur,body:has(.panel:not(.hidden)) #sLvl{visibili
 <div id="pop" class="scr hidden"></div>
 <div id="toast" style="opacity:0"></div>
 <div id="endS" class="scr hidden"><div id="eRays"></div><div id="eHero"></div><div id="eT" class="o"><span>ПОБЕДА!</span></div><div class="ecard"><div class="eh">НАГРАДЫ</div><div id="eR"></div></div><div id="eProg" class="o"></div><div class="row" id="eB"></div></div>
-<div id="setS" class="scr hidden"><div class="win"><div class="rib">Настройки</div><button class="xb xc" id="sX" style="position:absolute;top:-14px;right:-14px"></button><button class="btn" id="sSnd">Звук</button><button class="btn" id="sMus">Музыка</button><button class="btn" id="sGfx">Графика</button><button class="btn" id="sVib">Вибрация</button><button class="btn g" id="sBack">Готово</button><button class="btn" id="sRes">Сбросить прогресс</button></div></div>
+<div id="setS" class="scr hidden"><div class="win"><div class="rib">Настройки</div><button class="xb xc" id="sX" style="position:absolute;top:-14px;right:-14px"></button><button class="btn" id="sSnd">Звук</button><button class="btn" id="sMus">Музыка</button><button class="btn" id="sGfx">Графика</button><button class="btn" id="sVib">Вибрация</button><button class="btn g" id="sBack">Готово</button><button class="btn" id="sRes">Сбросить прогресс</button><div class="cred">Авторы: интерфейс — Kenney.nl (CC0) · шрифт Montserrat (OFL) · звуки — Earshot (MIT)</div></div></div>
 <div id="splash"><div class="cl" style="left:6%;top:30%;width:120px;height:40px"></div><div class="cl" style="right:4%;top:40%;width:150px;height:46px"></div><div class="cl" style="left:30%;top:52%;width:90px;height:30px;opacity:.8"></div>
  <svg id="logo" viewBox="0 0 520 250"><defs><linearGradient id="lgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fe0ff"/><stop offset=".5" stop-color="#3c9cf5"/><stop offset=".52" stop-color="#2a7fe0"/><stop offset="1" stop-color="#3a8ff0"/></linearGradient><linearGradient id="lgO" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset=".5" stop-color="#ffab1f"/><stop offset=".52" stop-color="#f58a00"/><stop offset="1" stop-color="#ff9a10"/></linearGradient></defs>
  <g font-family="CL,Arial Black,sans-serif" font-weight="900" text-anchor="middle" stroke-linejoin="round"><g font-size="104"><text x="260" y="112" fill="#14204a" stroke="#14204a" stroke-width="30" transform="translate(0 8)">CASTLE</text><text x="260" y="112" fill="#fff" stroke="#fff" stroke-width="22">CASTLE</text><text x="260" y="112" fill="url(#lgB)" stroke="#1d3f8a" stroke-width="11" paint-order="stroke">CASTLE</text></g>
@@ -418,9 +419,16 @@ let tryHero=null,trySkin=null;
 
 /* ===== AUDIO ===== */
 let AC=null,lastS=0;
-function audioInit(){if(AC){if(AC.state==='suspended')AC.resume();return;}try{AC=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}}
+function audioInit(){if(AC){if(AC.state==='suspended')AC.resume();return;}try{AC=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}try{sndLoad();}catch(e){}}
 function tone(f,d,type,v,f2,delay){if(!AC||!save.sound)return;const t=AC.currentTime+(delay||0);const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v||0.1,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+0.03);}
 const SFX={link:()=>{tone(520,0.08,'triangle',0.08,820);},cut:()=>tone(900,0.08,'square',0.05,300),cap:()=>{tone(523,0.1,'square',0.045);tone(659,0.1,'square',0.045,0,0.08);tone(784,0.2,'square',0.045,0,0.16);},lost:()=>tone(330,0.3,'sawtooth',0.05,160),no:()=>tone(200,0.12,'square',0.04,160),win:()=>{[523,659,784,1046,1318].forEach((f,i)=>tone(f,0.25,'triangle',0.09,0,i*0.12));},lose:()=>{[392,330,262,196].forEach((f,i)=>tone(f,0.32,'sawtooth',0.05,0,i*0.2));},coin:()=>{tone(1200,0.07,'square',0.04,1600);tone(1600,0.1,'square',0.04,2100,0.07);},pop:()=>{if(!AC)return;const n=AC.currentTime;if(n-lastS<0.06)return;lastS=n;tone(300+Math.random()*200,0.05,'square',0.025,120);},shot:()=>tone(160,0.12,'square',0.04,70),up:()=>{tone(600,0.08,'triangle',0.07,900);tone(900,0.12,'triangle',0.07,1350,0.07);}};
+/* Earshot samples (MIT, generated in code) — sounds/*.ogg|mp3; fallback to synth tones */
+const SND={},SG={link:.5,cut:.4,cap:.6,lost:.45,no:.22,win:.6,lose:.45,coin:.28,pop:.7,shot:.3,up:.65},SLT={};
+const SEXT=(()=>{try{return new Audio().canPlayType('audio/ogg; codecs="vorbis"')?'ogg':'mp3';}catch(e){return 'mp3';}})();
+function sndLoad(){if(!AC||sndLoad.d)return;sndLoad.d=1;Object.keys(SG).forEach(k=>{try{fetch('sounds/'+k+'.'+SEXT).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(buf=>{SND[k]=buf;}).catch(()=>{});}catch(e){}});}
+function samp(k){if(!AC||!SND[k])return false;if(!save.sound)return true;const n=AC.currentTime;if(n-(SLT[k]||0)<0.05)return true;SLT[k]=n;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=SND[k];if(k==='coin'||k==='shot'||k==='pop'||k==='link')s.playbackRate.value=0.94+Math.random()*0.12;g.gain.value=SG[k];s.connect(g);g.connect(AC.destination);s.start();return true;}
+window.__snd=()=>({ext:SEXT,loaded:Object.keys(SND),ac:!!AC,play:k=>SFX[k]&&SFX[k]()});
+Object.keys(SG).forEach(k=>{const f=SFX[k];if(f)SFX[k]=(...a)=>{if(!samp(k))f(...a);};});
 const vib=ms=>{if(save.vib&&navigator.vibrate)try{navigator.vibrate(ms);}catch(e){}};
 
 /* ===== CANVAS ===== */
