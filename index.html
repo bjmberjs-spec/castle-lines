@@ -459,7 +459,7 @@ function pine(g,x,y,s){shadow(g,x,y,18*s,50*s);prism(g,x,y,5*s,5*s,6,0,10*s,'#a8
 function stump(g,x,y,s){shadow(g,x,y,14*s,14*s);prism(g,x,y,14*s,14*s,8,0,22*s,'#f2c48d','#c9783d');g.strokeStyle='#d79a5c';g.lineWidth=1.5*s;g.beginPath();g.ellipse(x,y-22*s*KZ,7*s,7*s*KY,0,0,TAU);g.stroke();}
 function crate(g,x,y,s,rot){shadow(g,x,y,22*s,24*s);prism(g,x,y,26*s,26*s,4,0,30*s,'#e98b3e','#c8692a',rot+PI/4);prism(g,x,y,18*s,18*s,4,30*s,31*s,'#c8692a','#b55c22',rot+PI/4);}
 function barrel(g,x,y,s){shadow(g,x,y,14*s,30*s);prism(g,x,y,14*s,14*s,10,0,30*s,'#a4abb3','#7f868e');g.strokeStyle='#5f666e';g.lineWidth=2*s;for(const z of[9,20]){g.beginPath();g.ellipse(x,y-z*s*KZ,14*s,14*s*KY,0,0,PI);g.stroke();}ell(g,x+5*s,y-30*s*KZ,2.5*s,2*s,'#5f666e');}
-function tires(g,x,y,s,n){shadow(g,x,y,26*s,n*12*s);for(let i=0;i<n;i++){prism(g,x,y,26*s,26*s,14,i*12*s,i*12*s+11*s,'#3a3d42','#26282c');}ell(g,x,y-n*12*s*KZ+1,11*s,11*s*KY,'#121315');}
+function tires(g,x,y,s,n){/* square hay bales (medieval; was tyres) */n=Math.min(n,2);shadow(g,x,y,30*s,n*16*s);for(let i=0;i<n;i++){const z0=i*16*s,z1=z0+15*s,rt=i?0.35:0;prism(g,x,y,32*s,19*s,4,z0,z1,'#f7df85','#dcb050',PI/4+rt);if(i===n-1){g.save();g.strokeStyle='rgba(150,95,30,.75)';g.lineWidth=2*s;for(const k of[-0.33,0.33]){const ax=Math.cos(PI/4+rt),ay=Math.sin(PI/4+rt);const cx=x+ax*k*32*s*0.7,cy=y-z1*KZ+ay*k*19*s*0.7*KY;g.beginPath();g.moveTo(cx-ay*14*s,cy+ax*8*s*KY);g.lineTo(cx+ay*14*s,cy-ax*8*s*KY);g.stroke();}g.strokeStyle='rgba(255,240,180,.8)';g.lineWidth=1.2*s;for(let q=0;q<5;q++){const sx=x+(q-2)*6*s,sy=y-z1*KZ+((q*7)%5-2)*2*s;g.beginPath();g.moveTo(sx,sy);g.lineTo(sx+4*s,sy-2*s);g.stroke();}g.restore();}}}
 function sandbag(g,x,y,s,rot){g.save();g.translate(x,y);g.rotate(rot);shadow(g,0,0,30*s,16*s);for(const[dx,dz]of[[-22,0],[22,0],[0,14]]){prism(g,dx*s,0,24*s,13*s,8,dz*s,dz*s+14*s,'#ffbf6b','#e8963c');}g.restore();}
 let ROCK=['#c96f55','#e08a6c'];
 const KINDS={
@@ -746,7 +746,7 @@ function render(now){
  ctx.setTransform(DPR*S,0,0,DPR*S,shx*DPR*S,shy*DPR*S);
  // tower ranges (only in battle; menu stays clean like the reference)
  if(state==='play')for(const b of L.B)if(b.kind==='mage'){ctx.fillStyle='rgba(155,77,255,.16)';ctx.strokeStyle='rgba(200,150,255,.9)';ctx.lineWidth=4;ctx.setLineDash([10,10]);ctx.beginPath();ctx.ellipse(b.x,b.y,rangeOf(b)*0.9,rangeOf(b)*0.9*KY,0,0,TAU);ctx.fill();ctx.stroke();ctx.setLineDash([]);}
- if(state==='play')for(const b of L.B)if((b.type==='tower'&&b.kind!=='mage')||b.boss){ctx.fillStyle=b.owner===0?'rgba(255,255,255,.18)':'rgba(255,255,255,.12)';ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(b.x,b.y,rangeOf(b),rangeOf(b)*KY,0,0,TAU);ctx.fill();ctx.stroke();}
+ if(state==='play'){const RC=['255,255,255','90,165,255','255,95,105','255,200,60'],dOf=(performance.now()/90)%26;for(const b of L.B)if((b.type==='tower'&&b.kind!=='mage')||b.boss){const c=RC[b.owner]||RC[0],R=rangeOf(b);ctx.fillStyle='rgba('+c+',.08)';ctx.strokeStyle='rgba('+c+',.55)';ctx.lineWidth=3;ctx.setLineDash([14,12]);ctx.lineDashOffset=-dOf;ctx.beginPath();ctx.ellipse(b.x,b.y,R,R*KY,0,0,TAU);ctx.fill();ctx.stroke();}ctx.setLineDash([]);ctx.lineDashOffset=0;}
  // links
  for(const l of L.links){const a=l.a,b=l.b,dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),ux=dx/d,uy=dy/d,w=17;const c=TEAM[a.owner].c;
   const p1=[a.x-uy*w,a.y+ux*w],p2=[b.x-uy*w,b.y+ux*w],p3=[b.x+uy*w,b.y-ux*w],p4=[a.x+uy*w,a.y-ux*w];
