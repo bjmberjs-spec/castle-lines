@@ -123,7 +123,7 @@ body.endOn #coins{z-index:46}
 .card .nm{font-size:14px;font-weight:900;line-height:1.1;color:#1d2b5e}
 .card .ds{font-size:11px;font-family:Verdana,sans-serif;font-weight:400;opacity:.85;min-height:26px;line-height:1.25}
 .card .lbar{position:relative;width:92%;height:18px;border-radius:9px;background:#dfe4ee;box-shadow:inset 0 2px 0 rgba(0,0,0,.1);overflow:hidden;margin:2px 0}.card .lbar i{display:block;height:100%;background:linear-gradient(#ffe27a,#f5a400);border-radius:9px}.card .lbar b{position:absolute;inset:0;font:900 11px/18px CL,sans-serif;color:#fff;-webkit-text-stroke:2.5px #3a4565;paint-order:stroke fill}
-.card .chips{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:2px 0 4px}.card .chips span{background:#e8eefc;border:2px solid #cdd8f2;border-radius:9px;padding:2px 7px;font:900 11px CL,sans-serif;color:#2f5fb0}
+.card .chips{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:2px 0 4px}.card .chips span{white-space:nowrap;background:#e8eefc;border:2px solid #cdd8f2;border-radius:9px;padding:2px 7px;font:900 11px CL,sans-serif;color:#2f5fb0}
 .card .lv{font-size:12px;font-weight:900;color:#2f6fd0}
 .card .bt{position:relative;border:none;border-radius:12px;padding:8px 6px;font-size:14px;color:#fff;background:linear-gradient(#a6ef5c,#55bb18);box-shadow:inset 0 2px 0 rgba(255,255,255,.45),0 4px 0 #2f7d08;cursor:pointer;width:100%;margin-top:auto;-webkit-text-stroke:3px #1f5c05;paint-order:stroke fill;transition:transform .08s}
 .card .bt:active{transform:translateY(3px)}
@@ -924,14 +924,14 @@ function hudUpd(dt){hudT-=dt;if(hudT>0||!L)return;hudT=0.25;const pw=[0,0,0,0];f
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};
 const winCoins=n=>Math.round((20+n*4)*(1+0.1*U('income')));
 const UPG=[
- {id:'start',e:'🏰',n:'Стартовая армия',d:'+2 бойца в твоих замках в начале уровня',max:10,base:40},
- {id:'grow',e:'🌱',n:'Быстрый рост',d:'Замки растят бойцов на 6% быстрее',max:10,base:50},
- {id:'speed',e:'👟',n:'Быстрые ноги',d:'Твои бойцы бегут на 5% быстрее',max:10,base:45},
- {id:'power',e:'⚔️',n:'Сильные бойцы',d:'Чаще выживают в стычке и иногда бьют за двоих',max:10,base:60},
- {id:'walls',e:'🧱',n:'Крепкие стены',d:'Твои замки иногда отбивают вражеского бойца',max:10,base:60},
- {id:'tower',e:'🏹',n:'Меткие лучницы',d:'Твои башни стреляют дальше и чаще',max:10,base:55},
- {id:'income',e:'🪙',n:'Казна',d:'+10% монет за каждый уровень',max:10,base:70},
- {id:'lines',e:'➰',n:'Лишняя линия',d:'Каждый твой замок ведёт на 1 линию больше',max:1,base:900,req:8}
+ {id:'start',e:'🏰',n:'Стартовая армия',d:'+2 бойца в твоих замках в начале уровня',f:v=>'Старт +'+2*v,max:10,base:40},
+ {id:'grow',e:'🌱',n:'Быстрый рост',d:'Замки растят бойцов на 6% быстрее',f:v=>'Рост +'+6*v+'%',max:10,base:50},
+ {id:'speed',e:'👟',n:'Быстрые ноги',d:'Твои бойцы бегут на 5% быстрее',f:v=>'Бег +'+5*v+'%',max:10,base:45},
+ {id:'power',e:'⚔️',n:'Сильные бойцы',d:'Чаще выживают в стычке и иногда бьют за двоих',f:v=>'Сила +'+4*v+'%',max:10,base:60},
+ {id:'walls',e:'🧱',n:'Крепкие стены',d:'Твои замки иногда отбивают вражеского бойца',f:v=>'Защита +'+4*v+'%',max:10,base:60},
+ {id:'tower',e:'🏹',n:'Меткие лучницы',d:'Твои башни стреляют дальше и чаще',f:v=>'Башни +'+5*v+'%',max:10,base:55},
+ {id:'income',e:'🪙',n:'Казна',d:'+10% монет за каждый уровень',f:v=>'Доход +'+10*v+'%',max:10,base:70},
+ {id:'lines',e:'➰',n:'Лишняя линия',d:'Каждый твой замок ведёт на 1 линию больше',f:v=>v?'+1 линия':'Линии +1',max:1,base:900,req:8}
 ];
 const upCost=u=>Math.round(u.base*Math.pow(1.45,U(u.id))/5)*5;
 const HEROES=[
@@ -1054,7 +1054,7 @@ function renderShop(top){
  $('shT').textContent={up:'Магазин',hero:'Герои',skin:'Скины',boost:'Бустеры',chest:'Сундуки'}[shopTab];
  if(shopTab==='up'){sub('Сила навсегда');
   UPG.forEach(u=>{const lv=U(u.id),mx=lv>=u.max,lock=save.level<(u.req||0),c=upCost(u);
-   card({e:u.e,n:u.n,d:u.d,lv:pips(lv,u.max),can:!mx&&!lock&&save.coins>=c,btns:[{t:mx?'МАКС ✓':lock?'🔒 с уровня '+u.req:'🪙 '+c,dis:mx||lock||save.coins<c,fn:()=>buy(c,()=>{save.up[u.id]=lv+1;})}]});});}
+   card({e:u.e,n:u.n,chips:[u.f(mx?lv:lv)+(mx||u.max===1?'':' ➜ '+u.f(lv+1).replace(/^[^+]*/,''))],lv:pips(lv,u.max),can:!mx&&!lock&&save.coins>=c,btns:[{t:mx?'МАКС ✓':lock?'🔒 с уровня '+u.req:'🪙 '+c,dis:mx||lock||save.coins<c,fn:()=>buy(c,()=>{save.up[u.id]=lv+1;})}]});});}
  else if(shopTab==='hero'){sub('Герой помогает в бою');
   HEROES.forEach(h=>{const lv=heroLv(h.id),lock=save.level<h.req,sel=save.hero===h.id&&lv>0;const btns=[];let can=false;
    if(lock){btns.push({t:'🔒 с уровня '+h.req,dis:true});btns.push(adBtn('try_hero','Попробовать в бою',()=>{tryHero=h.id;startNow();}));}
