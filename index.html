@@ -183,6 +183,7 @@ body.endOn #coins{z-index:46}
 #setS .win .btn i{width:28px;height:28px;background:center/contain no-repeat;flex:none;filter:drop-shadow(0 2px 0 rgba(0,0,0,.3))}
 #setS #sRes{background:none;box-shadow:none;-webkit-text-stroke:0;color:#8a6a4a;text-shadow:none;font-size:13px;justify-content:center;text-decoration:underline;padding:6px;margin-top:2px}#setS #sRes.sure{text-align:center;background:linear-gradient(#ff8a8a,#e0303f);box-shadow:0 5px 0 #8f1420;color:#fff;text-decoration:none;-webkit-text-stroke:3px #6b0d16;font-size:16px;padding:10px}#setS .win{position:relative}
 #setS #sBack{justify-content:center}
+#setS #sHome{justify-content:center}
 @media (max-width:360px),(max-height:620px){#setS .win{padding:46px 12px 14px;border-width:18px;gap:8px}#setS .win .btn{font-size:16px;padding:9px 12px;white-space:nowrap;-webkit-text-stroke:3px #17397a}#setS .win .btn i{width:22px;height:22px}#setS .cred{font-size:10px}}
 #pop{z-index:50}
 #pop .nk{display:flex;gap:12px;justify-content:center;margin:2px 0 8px}
@@ -304,7 +305,7 @@ body:has(.panel:not(.hidden)) #mBur,body:has(.panel:not(.hidden)) #sLvl{visibili
 <div id="pop" class="scr hidden"></div>
 <div id="toast" style="opacity:0"></div>
 <div id="endS" class="scr hidden"><div id="eRays"></div><div id="eHero"></div><div id="eT" class="o"><span>ПОБЕДА!</span></div><div class="ecard"><div class="eh">НАГРАДЫ</div><div id="eR"></div></div><div id="eProg" class="o"></div><div class="row" id="eB"></div></div>
-<div id="setS" class="scr hidden"><div class="win"><div class="rib">Настройки</div><button class="xb xc" id="sX" style="position:absolute;top:-14px;right:-14px"></button><button class="btn" id="sSnd">Звук</button><button class="btn" id="sMus">Музыка</button><button class="btn" id="sGfx">Графика</button><button class="btn" id="sVib">Вибрация</button><button class="btn" id="sShk">Тряска</button><button class="btn g" id="sBack">Готово</button><button class="btn" id="sRes">Сбросить прогресс</button><div class="cred">Авторы: интерфейс — Kenney.nl (CC0) · шрифт Montserrat (OFL) · звуки — Earshot (MIT)</div></div></div>
+<div id="setS" class="scr hidden"><div class="win"><div class="rib" id="sRib">Настройки</div><button class="xb xc" id="sX" style="position:absolute;top:-14px;right:-14px"></button><button class="btn" id="sSnd">Звук</button><button class="btn" id="sMus">Музыка</button><button class="btn" id="sGfx">Графика</button><button class="btn" id="sVib">Вибрация</button><button class="btn" id="sShk">Тряска</button><button class="btn g" id="sBack">Готово</button><button class="btn r" id="sHome">Выйти в меню</button><button class="btn" id="sRes">Сбросить прогресс</button><div class="cred">Авторы: интерфейс — Kenney.nl (CC0) · шрифт Montserrat (OFL) · звуки — Earshot (MIT)</div></div></div>
 <div id="splash"><div class="cl" style="left:6%;top:30%;width:120px;height:40px"></div><div class="cl" style="right:4%;top:40%;width:150px;height:46px"></div><div class="cl" style="left:30%;top:52%;width:90px;height:30px;opacity:.8"></div>
  <svg id="logo" viewBox="0 0 520 250"><defs><linearGradient id="lgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fe0ff"/><stop offset=".5" stop-color="#3c9cf5"/><stop offset=".52" stop-color="#2a7fe0"/><stop offset="1" stop-color="#3a8ff0"/></linearGradient><linearGradient id="lgO" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset=".5" stop-color="#ffab1f"/><stop offset=".52" stop-color="#f58a00"/><stop offset="1" stop-color="#ff9a10"/></linearGradient></defs>
  <g font-family="CL,Arial Black,sans-serif" font-weight="900" text-anchor="middle" stroke-linejoin="round"><g font-size="104"><text x="260" y="112" fill="#14204a" stroke="#14204a" stroke-width="30" transform="translate(0 8)">CASTLE</text><text x="260" y="112" fill="#fff" stroke="#fff" stroke-width="22">CASTLE</text><text x="260" y="112" fill="url(#lgB)" stroke="#1d3f8a" stroke-width="11" paint-order="stroke">CASTLE</text></g>
@@ -554,6 +555,10 @@ function genLevel(n){
   if(!B.some(b=>b.kind)){const c=B.find(b=>b.owner===0&&b.type==='base'&&!b.boss);if(c)c.kind=avail.filter(k=>k!=='mage')[n%avail.filter(k=>k!=='mage').length];}}
  if(n>=3&&isBoss(n)){const eg2=n<=20?10+Math.floor(n/2):20+Math.floor((n-20)*0.3);B.filter(b=>b.owner>1).forEach(b=>{b.boss=true;b.g=eg2+6+Math.floor(n/10);});}
  B.forEach(b=>{b.lvl=b.type==='tower'?tLvl(b.g):lvlOf(b.g);});
+ /* never leave a building reachable from fewer than 2 castles: drop trees that cut it off */
+ const blk=(a,b)=>trees.some(t=>segHits(a.x,a.y,b.x,b.y,t.x,t.y,t.r+6))||B.some(c=>c!==a&&c!==b&&c.type==='base'&&segHits(a.x,a.y,b.x,b.y,c.x,c.y,BLOCK_R));
+ for(let pass=0;pass<4;pass++)for(const t of B){const src=B.filter(a=>a!==t&&a.type==='base');if(src.filter(a=>!blk(a,t)).length>=Math.min(2,src.length))continue;
+  src.sort((p,q)=>Math.hypot(p.x-t.x,p.y-t.y)-Math.hypot(q.x-t.x,q.y-t.y)).slice(0,2).forEach(a=>{for(let k=trees.length-1;k>=0;k--){const tr=trees[k];if(segHits(a.x,a.y,t.x,t.y,tr.x,tr.y,tr.r+6))trees.splice(k,1);}});}
  return{n,B,trees,owners,F};
 }
 const lvlOf=g=>g>=30?3:g>=10?2:1;
@@ -665,7 +670,7 @@ const linksFrom=b=>L.links.filter(l=>l.a===b).length;
 const MAXU=700,UNIT_SPEED=95,EMIT=0.42,RANGE=230;
 function segHits(ax,ay,bx,by,cx,cy,r){const dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy;let t=((cx-ax)*dx+(cy-ay)*dy)/(l2||1);t=clamp(t,0,1);const px=ax+dx*t,py=ay+dy*t;return Math.hypot(px-cx,py-cy)<r;}
 const BLOCK_R=58;
-function blockedBy(a,b){return L.B.find(c=>c!==a&&c!==b&&segHits(a.x,a.y,b.x,b.y,c.x,c.y,BLOCK_R));}
+function blockedBy(a,b){return L.B.find(c=>c!==a&&c!==b&&c.type==='base'&&segHits(a.x,a.y,b.x,b.y,c.x,c.y,BLOCK_R));}
 function blocked(a,b){return L.trees.some(t=>segHits(a.x,a.y,b.x,b.y,t.x,t.y,t.r+6))||!!blockedBy(a,b);}
 function canLink(a,b){return a!==b&&a.type==='base'&&a.owner!==0&&linksFrom(a)<maxL(a)&&!L.links.some(l=>l.a===a&&l.b===b)&&!blocked(a,b);}
 function addLink(a,b){
@@ -905,7 +910,8 @@ $('bStart').onclick=()=>startLevel(save.level);
 $('bRe').onclick=()=>{if(state==='play')startLevel(L.n);};
 let prevState='start';
 $('bSet').onclick=()=>{prevState=state;if(state==='play')state='pause';updSet();show('setS');};
-function updSet(){const ii=(k,t)=>'<i style="background-image:url('+IC[k]+')"></i>'+t;$('sMus').innerHTML=ii(save.music?'musicOn':'musicOff','Музыка: '+(save.music?'вкл':'выкл'));$('sGfx').innerHTML=ii('star','Графика: '+QN[save.gfx]);$('sShk').innerHTML=ii(save.shk!==false?'checkmark':'cross','Тряска: '+(save.shk!==false?'вкл':'выкл'));$('sSnd').innerHTML=ii(save.sound?'audioOn':'audioOff','Звук: '+(save.sound?'вкл':'выкл'));$('sVib').innerHTML=ii(save.vib?'checkmark':'cross','Вибрация: '+(save.vib?'вкл':'выкл'));$('sRes').textContent='Сбросить прогресс';$('sRes').classList.remove('sure');}
+function updSet(){const ii=(k,t)=>'<i style="background-image:url('+IC[k]+')"></i>'+t;$('sMus').innerHTML=ii(save.music?'musicOn':'musicOff','Музыка: '+(save.music?'вкл':'выкл'));$('sGfx').innerHTML=ii('star','Графика: '+QN[save.gfx]);$('sShk').innerHTML=ii(save.shk!==false?'checkmark':'cross','Тряска: '+(save.shk!==false?'вкл':'выкл'));$('sSnd').innerHTML=ii(save.sound?'audioOn':'audioOff','Звук: '+(save.sound?'вкл':'выкл'));$('sVib').innerHTML=ii(save.vib?'checkmark':'cross','Вибрация: '+(save.vib?'вкл':'выкл'));$('sRes').textContent='Сбросить прогресс';$('sRes').classList.remove('sure');const inB=prevState==='play'||prevState==='pause';$('sHome').innerHTML=ii('home','Выйти в меню');$('sHome').style.display=inB?'':'none';$('sRes').style.display=inB?'none':'';$('sRib').textContent=inB?'Пауза':'Настройки';}
+$('sHome').onclick=()=>{openMenu();};
 $('sSnd').onclick=()=>{save.sound=!save.sound;store();updSet();};
 $('sVib').onclick=()=>{save.vib=!save.vib;store();updSet();};
 $('sShk').onclick=()=>{save.shk=save.shk===false;store();updSet();};
