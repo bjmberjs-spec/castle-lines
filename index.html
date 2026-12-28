@@ -553,7 +553,7 @@ function genLevel(n){
   for(const b of B){if(b.owner!==0||used.has(b))continue;const mir=B.find(c=>c!==b&&c.owner===0&&!used.has(c)&&c.type===b.type&&Math.abs(c.x-(WW-b.x))<2&&Math.abs((c.y-fy)-(fh-(b.y-fy)))<2);used.add(b);if(mir)used.add(mir);
    const opts=avail.filter(k=>b.type==='tower'?k==='mage':k!=='mage');if(!opts.length)continue;const intro=opts.find(k=>KINDS[k].from===n&&!B.some(c=>c.kind===k));if(!intro&&kr()>0.5)continue;const k=intro||opts[Math.floor(kr()*opts.length)];b.kind=k;if(mir)mir.kind=k;}
   if(!B.some(b=>b.kind)){const c=B.find(b=>b.owner===0&&b.type==='base'&&!b.boss);if(c)c.kind=avail.filter(k=>k!=='mage')[n%avail.filter(k=>k!=='mage').length];}}
- if(n>=3&&isBoss(n)){const eg2=n<=20?10+Math.floor(n/2):20+Math.floor((n-20)*0.3);B.filter(b=>b.owner>1).forEach(b=>{b.boss=true;b.g=eg2+6+Math.floor(n/10);});}
+ if(n>=3&&isBoss(n)){const eg2=n<=20?10+Math.floor(n/2):20+Math.floor((n-20)*0.3);B.filter(b=>b.owner>1).forEach(b=>{b.boss=true;b.g=eg2+2+Math.floor(n/20);});}
  B.forEach(b=>{b.lvl=b.type==='tower'?tLvl(b.g):lvlOf(b.g);});
  /* never leave a building reachable from fewer than 2 castles: drop trees that cut it off */
  const blk=(a,b)=>trees.some(t=>segHits(a.x,a.y,b.x,b.y,t.x,t.y,t.r+6))||B.some(c=>c!==a&&c!==b&&c.type==='base'&&segHits(a.x,a.y,b.x,b.y,c.x,c.y,BLOCK_R));
@@ -679,7 +679,7 @@ function addLink(a,b){
  L.links.push({a,b,t:0,born:L.time});
 }
 function removeLink(l){const i=L.links.indexOf(l);if(i>=0)L.links.splice(i,1);}
-const prod=b=>{if(b.owner!==1&&L.fx&&L.fx.frost>0)return 0;return(b.kind==='barracks'?1.5:b.kind==='forge'?0.7:b.kind==='mine'?0.75:1)*(b.owner===1?(1+0.06*U('grow'))*(L.fx&&L.fx.drum>0?2:1):(L.n<=20?1+Math.min(0.4,L.n*0.012):Math.min(1.45,1.24+(L.n-20)*0.003)))*[0,0.85,1.15,1.45][b.lvl];};
+const prod=b=>{if(b.owner!==1&&L.fx&&L.fx.frost>0)return 0;return(b.kind==='barracks'?1.5:b.kind==='forge'?0.7:b.kind==='mine'?0.75:1)*(b.owner===1?(1+0.06*U('grow'))*(L.fx&&L.fx.drum>0?2:1):(L.n<=20?1+Math.min(0.4,L.n*0.012):Math.min(1.45,1.24+(L.n-20)*0.003))*(isBoss(L.n)?0.85:1))*[0,0.85,1.15,1.45][b.lvl];};
 function capture(b,o){
  const old=b.owner;b.owner=o;b.g=1;b.pop=1;
  L.links.filter(l=>l.a===b).forEach(removeLink);
@@ -697,7 +697,7 @@ function update(dt){
   if(b.pop>0)b.pop=Math.max(0,b.pop-dt*3);
   // tower shooting (neutral towers shoot everybody)
   if((b.type==='tower'&&b.kind!=='mage')||b.boss){b.shootT-=dt;if(b.shootT<=0){const RG=rangeOf(b);let best=null,bd=RG*RG;for(const u of L.units){if(!u.alive)continue;if(b.owner!==0&&L.teamOf(u.owner)===L.teamOf(b.owner))continue;const d=(u.x-b.x)**2+((u.y-b.y)/KY)**2;if(d<bd){bd=d;best=u;}}
-   if(best){b.shootT=b.owner===0?1.1:b.boss&&b.owner!==1?1.0:[0,0.8,0.62,0.48][b.lvl]/(b.owner===1?1+0.05*U('tower'):1);b.aim=Math.atan2((best.y-b.y)/KY,best.x-b.x);L.shots.push({x:b.x+Math.cos(b.aim)*18,y:b.y+Math.sin(b.aim)*18*KY-104*KZ,u:best,t:0,sx:b.x+Math.cos(b.aim)*18,sy:b.y+Math.sin(b.aim)*18*KY-104*KZ,arr:b.type==='tower'});SFX.shot();}else{b.shootT=0.2;if(b.owner===0)b.aim+=dt*0.5;}}}
+   if(best){b.shootT=b.owner===0?1.1:b.boss&&b.owner!==1?1.6:[0,0.8,0.62,0.48][b.lvl]/(b.owner===1?1+0.05*U('tower'):1);b.aim=Math.atan2((best.y-b.y)/KY,best.x-b.x);L.shots.push({x:b.x+Math.cos(b.aim)*18,y:b.y+Math.sin(b.aim)*18*KY-104*KZ,u:best,t:0,sx:b.x+Math.cos(b.aim)*18,sy:b.y+Math.sin(b.aim)*18*KY-104*KZ,arr:b.type==='tower'});SFX.shot();}else{b.shootT=0.2;if(b.owner===0)b.aim+=dt*0.5;}}}
  }
  // links emit
  for(const l of L.links.slice()){
