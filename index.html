@@ -565,6 +565,15 @@ function genLevel(n){
  const blk=(a,b)=>trees.some(t=>segHits(a.x,a.y,b.x,b.y,t.x,t.y,t.r+6))||B.some(c=>c!==a&&c!==b&&c.type==='base'&&segHits(a.x,a.y,b.x,b.y,c.x,c.y,BLOCK_R));
  for(let pass=0;pass<4;pass++)for(const t of B){const src=B.filter(a=>a!==t&&a.type==='base');if(src.filter(a=>!blk(a,t)).length>=Math.min(2,src.length))continue;
   src.sort((p,q)=>Math.hypot(p.x-t.x,p.y-t.y)-Math.hypot(q.x-t.x,q.y-t.y)).slice(0,2).forEach(a=>{for(let k=trees.length-1;k>=0;k--){const tr=trees[k];if(segHits(a.x,a.y,t.x,t.y,tr.x,tr.y,tr.r+6))trees.splice(k,1);}});}
+ /* each building: links from its 3 nearest castles are never cut by trees */
+ const cutT=(a,t)=>{for(let k=trees.length-1;k>=0;k--){const tr=trees[k];if(segHits(a.x,a.y,t.x,t.y,tr.x,tr.y,tr.r+6))trees.splice(k,1);}};
+ for(const t of B){B.filter(a=>a!==t&&a.type==='base').sort((p,q)=>Math.hypot(p.x-t.x,p.y-t.y)-Math.hypot(q.x-t.x,q.y-t.y)).slice(0,3).forEach(a=>cutT(a,t));}
+ /* player's start must be able to reach every building step by step (capture chain) */
+ for(let guard=0;guard<20;guard++){const got=new Set(B.filter(b=>b.owner===1));let grew=true;
+  while(grew){grew=false;for(const t of B){if(got.has(t))continue;if([...got].some(a=>a.type==='base'&&!blk(a,t))){got.add(t);grew=true;}}}
+  const miss=B.filter(b=>!got.has(b));if(!miss.length)break;
+  let best=null,bd=1e9;for(const t of miss)for(const a of got){if(a.type!=='base')continue;const d=Math.hypot(a.x-t.x,a.y-t.y);if(d<bd&&!B.some(c=>c!==a&&c!==t&&c.type==='base'&&segHits(a.x,a.y,t.x,t.y,c.x,c.y,BLOCK_R))){bd=d;best=[a,t];}}
+  if(!best)break;cutT(best[0],best[1]);}
  return{n,B,trees,owners,F};
 }
 const lvlOf=g=>g>=30?3:g>=10?2:1;
@@ -752,7 +761,7 @@ function ai(o){
  // attack
  let best=null,bs=-1e9;
  for(const a of mine){if(linksFrom(a)>=a.lvl)continue;
-  for(const t of L.B){if(t===a||(t.owner!==0&&L.teamOf(t.owner)===L.teamOf(o)))continue;if(!canLink(a,t))continue;if(L.links.some(l=>l.a.owner===o&&l.b===t&&l.a!==a)&&t.g<10)continue;
+  for(const t of L.B){if(t===a||(t.owner!==0&&L.teamOf(t.owner)===L.teamOf(o)))continue;if(isBoss(L.n)&&t.owner===1&&L.time<14)continue;if(!canLink(a,t))continue;if(L.links.some(l=>l.a.owner===o&&l.b===t&&l.a!==a)&&t.g<10)continue;
    const d=Math.hypot(a.x-t.x,a.y-t.y);const need=t.g+(t.owner&&t.type==='base'?prod(t)*d/UNIT_SPEED:0)-inc[t.i].f;
    if(a.g<need*0.8&&linksFrom(a)===0&&a.g<25)continue;
    if(linksFrom(a)>0&&a.g<8)continue;
